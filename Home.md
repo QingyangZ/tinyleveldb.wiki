@@ -9,7 +9,7 @@ TinyLevelDB is forked from open source [TinyKV](https://github.com/talent-plan/t
 ### LevelDB/RocksDB
 [LevelDB](https://github.com/google/leveldb)/[RocksDB](https://github.com/facebook/rocksdb) is a storage engine for server workloads on various storage media, with the initial focus on fast storage (especially Flash storage). It is a C++ library to store key-value pairs. It supports both point lookups and range scans, and provides different types of ACID guarantees.
 
-RocksDB borrows significant code from the open source [leveldb](https://code.google.com/p/leveldb/) project and does a lot of performance optimization. It performs better than LevelDB under many real workloads and TiKV uses it as storage engine. However, RocksDB has a higher amount of code and is more difficult to learn. 
+RocksDB borrows significant code from the open source [leveldb](https://code.google.com/p/leveldb/) project and does a lot of performance optimization. It performs better than LevelDB under many real workloads and TiKV uses it as storage engine. However, RocksDB has a higher amount of code and is more difficult to learn. As a beginner's course for KV storage, TinyLevelDB requires you to complete the course with LevelDB. Besides, if you already have the knowledge of LSM-tree or enough coding ability, TinyLevelDB also provide code based on the RocksDB.
 
 ## Open Questions
 1. We are now considering whether the course is based on [LevelDB](https://github.com/google/leveldb) or [RocksDB](https://github.com/facebook/rocksdb). 
