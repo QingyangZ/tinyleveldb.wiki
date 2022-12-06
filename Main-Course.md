@@ -27,6 +27,9 @@ However, vLog file cannot be deleted in KV Separation, because the contents of e
 Key-value stores based on standard LSM-trees do not immediately reclaim free space when a key-value pair is deleted or overwritten. Rather, during compaction, if data relating to a deleted or overwritten key-value pair is found, the data is discarded and space is reclaimed. In WiscKey, only invalid keys are reclaimed by the LSMtree compaction. Since WiscKey does not compact values, it needs a special garbage collector to reclaim free space in the vLog.
 
 ![gc](https://github.com/joker-qi/WiscKey/raw/master/images/garbage.png)
+
 WiscKey targets a lightweight and online garbage collector. To make this possible, WiscKey introduces a new data layout as shown in the figure above: the tuple (key size, value size, key, value) is stored in the vLog.
+
+During garbage collection, WiscKey first reads a chunk of key-value pairs (e.g., several MBs) from the tail of the vLog, then finds which of those values are valid (not yet overwritten or deleted) by querying the LSM-tree. WiscKey then appends valid values back to the head of the vLog. Finally, it frees the space occupied previously by the chunk, and updates the tail accordingly.
 
 ## Reference Paper
