@@ -19,6 +19,8 @@ Unlike LevelDB, the KV pairs are first written to the VLOG file. The record writ
 The result read from a memtable or SST file is actually an address pointing to a location in the VLOG file. The real value needs to be read from the address.
 
 ## consistency
-In LevelDB's implementation, when immemtbale is flushed into the SST files successfully and the change is already logged in the manifest file (VersionSet::LogAndApply succeeds), the LOG file can be deleted. Otherwise, the database will replay the log file during recovery.
+In LevelDB's implementation, when immemtbale is flushed into the SST files successfully and the change is already logged in the manifest file (VersionSet::LogAndApply succeeds), the LOG file will be deleted. Otherwise, the database will replay the log file during recovery.
+
+However, VLOG file cannot be deleted in KV Separation, because the contents of each value are still stored here. So what to do when recovering from failure? It is impossible to replay the VLOG file from beginning to end. WiscKey's approach is to add 'HeadInfo:pos' to VersionEdit before immemtbale being flushed. 'HeadInfo:pos' means the checkpoint in VLOG, which means that the KV record before 'HeadInfo:pos' has been successfully written to the SST files. When recovering, 'VersionSet::Recover' will replay the edit record, get the headInfo information. After getting the pos, it will replay the VLOG file from the pos location.
 
 ## Reference Paper
