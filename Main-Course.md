@@ -13,14 +13,17 @@ KV Separation is inspired by the paper WiscKey published in the FAST Conference,
 * The range operations become inefficient, because it changes from a sequential read to a sequential read plus multiple random reads. With the parallel IO capability of SSD, this loss can be offset as much as possible, which is due to the strong random access performance of SSD.
 
 ## Write
-Unlike LevelDB, the KV pairs are first written to the VLOG file. The record written to the memtable and SST files is actually <key,address>. The address points to the offset of the KV pairs in the VLOG file.
+Unlike LevelDB, the KV pairs are first written to the vLog file. The record written to the memtable and SST files is actually <key,address>. The address points to the offset of the KV pairs in the vLog file.
 
 ## Read
-The result read from a memtable or SST file is actually an address pointing to a location in the VLOG file. The real value needs to be read from the address.
+The result read from a memtable or SST file is actually an address pointing to a location in the vLog file. The real value needs to be read from the address.
 
-## Consistency
+## Crash Consistency
 In LevelDB's implementation, when immemtbale is flushed into the SST files successfully and the change is already logged in the manifest file (VersionSet::LogAndApply succeeds), the LOG file will be deleted. Otherwise, the database will replay the log file during recovery.
 
-However, VLOG file cannot be deleted in KV Separation, because the contents of each value are still stored here. So what to do when recovering from failure? It is impossible to replay the VLOG file from beginning to end. WiscKey's approach is to add `HeadInfo:pos` to VersionEdit before immemtbale being flushed. `HeadInfo:pos` means the checkpoint in VLOG, which means that the KV record before `HeadInfo:pos` has been successfully written to the SST files. When recovering, `VersionSet::Recover` will replay the edit record, get the HeadInfo. After getting the `HeadInfo:pos`, it will replay the VLOG file from the pos location.
+However, vLog file cannot be deleted in KV Separation, because the contents of each value are still stored here. So what to do when recovering from failure? It is impossible to replay the vLog file from beginning to end. WiscKey's approach is to add `HeadInfo:pos` to VersionEdit before immemtbale being flushed. `HeadInfo:pos` means the checkpoint in vLog, which means that the KV record before `HeadInfo:pos` has been successfully written to the SST files. When recovering, `VersionSet::Recover` will replay the edit record, get the HeadInfo. After getting the `HeadInfo:pos`, it will replay the vLog file from the pos location.
+
+## Garbage Collection
+
 
 ## Reference Paper
